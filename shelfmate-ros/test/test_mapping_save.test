@@ -1,0 +1,28 @@
+<launch>
+
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <!-- 3. 发送测试命令：mapping save -->
+  <node name="send_save_cmd" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/cmd std_msgs/String 'mapping save'" 
+        output="screen" />
+
+  <!-- 4. 验证子命令话题是否收到save指令 -->
+  <test test-name="verify_mapping_save" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="15">
+    <rosparam subst_value="true">
+      topics:
+        - name: /sm/mapping/cmd
+          timeout: 10  <!-- 等待10秒 -->
+          negative: false
+          expected_value: {data: "save"}  <!-- 严格匹配消息内容 -->
+    </rosparam>
+  </test>
+
+</launch>

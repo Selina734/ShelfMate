@@ -1,0 +1,51 @@
+<launch>
+
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <!-- 2. 强制进入GOTO状态 -->
+  <!-- 方法：通过预发布导航指令+模拟导航成功 -->
+  <node name="pre_set_goto" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/pickup/cmd std_msgs/String 'run'" 
+        output="screen"/>
+
+
+  <!-- 3. 触发测试信号 -->
+  <node name="trigger_grab" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/nav/status std_msgs/String 'success'" 
+        output="screen" 
+        />
+
+  <!-- 4. 验证抓取指令 -->
+  <test test-name="verify_grab_start" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="8">
+    <rosparam>
+      topics:
+        - name: /wpb_home/behaviors
+          timeout: 5
+          expected_value: {data: "grab start"}
+          negative: false
+    </rosparam>
+  </test>
+
+  <!-- 5. 验证状态转换日志 -->
+  <test test-name="check_grab_transition" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam>
+      topics:
+        - name: /rosout
+          timeout: 5
+          expected_value: 
+            msg: "(pickup) transit: goto -> grab"
+    </rosparam>
+  </test>
+</launch>

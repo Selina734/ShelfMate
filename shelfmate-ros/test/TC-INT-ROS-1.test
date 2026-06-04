@@ -1,0 +1,77 @@
+<!-- 4.4.1 完整流程端到端测试(TC-INT-ROS-1) -->
+<launch>
+  <!-- 1. 启动完整测试环境 -->
+  <include file="$(find shelfmate)/launch/prereq.launch">
+    <arg name="sim" value="true" />
+  </include>
+  <param name="/use_sim_time" value="false" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <!-- 2. 自动化指令序列注入 -->
+    <node name="send_run_cmd" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/pickup/cmd std_msgs/String 'data: run'" 
+        output="screen" 
+        />
+    <node name="simulate_nav_success1" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/nav/status std_msgs/String 'data: success'" 
+        output="screen" 
+        />
+    <node name="trigger_return" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /wpb_home/grab_result std_msgs/String 'data: done'" 
+        output="screen"
+        />    
+    <node name="simulate_nav_success2" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/nav/status std_msgs/String 'data: success'" 
+        output="screen" 
+        />
+
+  <!-- 3. 全状态链验证 -->
+  <test test-name="full_state_cycle" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam>
+      topics:
+        - name: /rosout
+          expected_value: 
+            msg: "(pickup) transit: idle -> goto"
+          timeout: 10
+    </rosparam>
+
+    <rosparam>
+      topics:
+        - name: /rosout
+          expected_value: 
+            msg: "(pickup) transit: igoto -> grab"
+          timeout: 10
+
+    </rosparam>
+
+    <rosparam>
+      topics:
+        - name: /rosout
+          expected_value: 
+            msg: "(pickup) transit: grab -> ret"
+          timeout: 10
+
+    </rosparam>
+    <rosparam>
+      topics:
+        - name: /rosout
+          expected_value: 
+            msg: "(pickup) transit: ret -> idle"
+          timeout: 10
+
+    </rosparam>
+  </test>
+    
+
+</launch>

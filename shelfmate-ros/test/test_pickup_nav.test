@@ -1,0 +1,42 @@
+<launch>
+
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <node name="send_run_cmd" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/cmd std_msgs/String 'pickup run'" 
+        output="screen" />
+
+  <!-- 5. 验证导航指令是否发送到 nav/cmd -->
+  <test test-name="verify_nav_cmd" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam subst_value="true">
+      topics:
+        - name: /sm/nav/cmd
+          timeout: 5  <!-- 等待5秒 -->
+          negative: false
+          expected_value: {data: "wp table"}  <!-- 匹配导航指令 -->
+    </rosparam>
+  </test>
+
+  <!-- 6. 检查状态转换日志 -->
+  <test test-name="check_state_transition" 
+      pkg="rostest" 
+      type="publishtest" 
+      time-limit="10">
+    <rosparam>
+      topics:
+        - name: /rosout  <!-- ROS系统日志话题 -->
+          timeout: 8    <!-- 最长等待时间 -->
+          negative: false
+          expected_value: 
+            msg: "(pickup) transit: idle -> goto"  <!-- 匹配日志内容 -->
+    </rosparam>
+  </test>
+
+</launch>

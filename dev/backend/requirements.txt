@@ -1,0 +1,17 @@
+asgiref==3.8.1
+Django==4.2.20
+django-cors-headers==4.3.0
+Pillow==7.0.0
+pytz==2019.3
+sqlparse==0.5.3
+requests==2.22.0
+certifi==2019.11.28
+chardet==3.0.4
+idna==2.8
+urllib3==1.25.8
+typing-extensions==4.12.2
+tomli==2.2.1
+tomlkit==0.13.2
+openai
+faster_whisper
+tokenizers==0.19.1

@@ -1,0 +1,25 @@
+<launch>
+  <!-- 1. 基础环境启动 -->
+  <include file="$(find shelfmate)/launch/prereq.launch">
+    <arg name="sim" value="true" />
+  </include>
+  <param name="/use_sim_time" value="true" />
+
+   <!-- 3.1 启动建图进程 -->
+    <node name="start_mapping" 
+          pkg="rostopic" 
+          type="rostopic" 
+          args="pub -1 /sm/mapping/cmd std_msgs/String 'data: run'"
+          />
+    <test test-name="check_slam_node" 
+        pkg="rostest" 
+        type="advertisetest"
+        time-limit="100">
+    <rosparam>
+      topics:
+        - name: /slam_gmapping/parameter_descriptions  <!-- 节点特有话题 -->
+          timeout: 60
+          negative: false
+    </rosparam>
+  </test>
+  </launch>

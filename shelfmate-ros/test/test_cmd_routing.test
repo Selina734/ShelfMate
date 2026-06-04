@@ -1,0 +1,26 @@
+<launch>
+
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <!-- 3. 发送测试命令的节点 -->
+  <node name="send_command" 
+      pkg="rostopic" 
+      type="rostopic" 
+      args="pub -1 /sm/cmd std_msgs/String 'data: mapping invalid_command'"/>
+
+  <test test-name="verify_cmd_routing" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam subst_value="true">
+      topics:
+        - name: /sm/mapping/cmd
+          timeout: 5   # 等待5秒
+          negative: false  # 必须收到消息
+          expected_value: {data: "invalid_command"}  # 验证消息内容
+    </rosparam>
+  </test>
+  
+</launch>

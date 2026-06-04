@@ -1,0 +1,56 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Django migrations except init
+*/migrations/*.py
+!*/migrations/__init__.py
+*/migrations/*.pyc
+
+# SQLite database
+*.sqlite3
+
+# Environment / virtualenv
+venv/
+env/
+.venv/
+.env
+*.env
+
+# VS Code settings
+.vscode/
+
+# Pytest / coverage / test results
+htmlcov/
+.tox/
+.nox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.log
+*.pytest_cache/
+
+# MyPy / Pylint / Static analysis
+.mypy_cache/
+.dmypy.json
+.pyre/
+
+# Rope project settings
+.ropeproject/
+
+# IDEs / Editors
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# System
+.DS_Store
+Thumbs.db
+
+# Git / GitLab merge tools
+*.orig
+wp

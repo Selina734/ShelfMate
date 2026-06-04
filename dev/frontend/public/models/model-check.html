@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vosk模型检测工具</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        h1 {
+            color: #1976d2;
+        }
+        .result {
+            margin: 20px 0;
+            padding: 10px;
+            border-radius: 4px;
+        }
+        .success {
+            background-color: #e8f5e9;
+            border: 1px solid #81c784;
+        }
+        .error {
+            background-color: #ffebee;
+            border: 1px solid #e57373;
+        }
+        button {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #1565c0;
+        }
+        code {
+            display: block;
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+        }
+        #results {
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        pre {
+            background-color: #f5f5f5;
+            padding: 10px;
+            border-radius: 3px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>Vosk模型检测工具</h1>
+    <p>此工具用于检查Vosk语音识别模型文件是否可以通过浏览器正确访问。</p>
+    
+    <button id="check-model">检查模型文件</button>
+    <button id="test-model-load">测试模型加载</button>
+    
+    <div id="results"></div>
+    
+    <script>
+        document.getElementById('check-model').addEventListener('click', async function() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>检测结果：</h2>';
+            
+            const modelPath = '/models/vosk-model-small-zh-cn';
+            const filesToCheck = [
+                `${modelPath}/conf/mfcc.conf`,
+                `${modelPath}/README`,
+                `${modelPath}/am/final.mdl`,
+                `${modelPath}/graph/disambig_tid.int`
+            ];
+            
+            let allSuccess = true;
+            
+            // 检查每个文件是否可以访问
+            for (const file of filesToCheck) {
+                try {
+                    const response = await fetch(file, { method: 'HEAD' });
+                    const status = response.ok ? 
+                        `<span class="success">可访问 (${response.status})</span>` : 
+                        `<span class="error">不可访问 (${response.status})</span>`;
+                    
+                    resultsDiv.innerHTML += `<p>文件 ${file}: ${status}</p>`;
+                    
+                    if (!response.ok) {
+                        allSuccess = false;
+                    }
+                } catch (error) {
+                    resultsDiv.innerHTML += `<p>文件 ${file}: <span class="error">发生错误: ${error.message}</span></p>`;
+                    allSuccess = false;
+                }
+            }
+            
+            // 显示总体结果
+            if (allSuccess) {
+                resultsDiv.innerHTML += `<p><span class="success">所有文件检测通过！模型文件可以被正常访问。</span></p>`;
+            } else {
+                resultsDiv.innerHTML += `<p><span class="error">检测失败！部分模型文件不可访问，请检查模型是否正确安装。</span></p>`;
+                resultsDiv.innerHTML += `<p>请确保模型文件已正确解压并放置在 ${modelPath} 目录下。</p>`;
+            }
+        });
+        
+        document.getElementById('test-model-load').addEventListener('click', async function() {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = '<h2>模型加载测试：</h2>';
+            
+            try {
+                // 检查是否已加载vosk-browser脚本
+                if (typeof Vosk === 'undefined') {
+                    resultsDiv.innerHTML += '<p><span class="error">错误: Vosk库未加载!</span></p>';
+                    resultsDiv.innerHTML += '<p>请先添加vosk-browser脚本:</p>';
+                    resultsDiv.innerHTML += '<pre>&lt;script src="https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js"&gt;&lt;/script&gt;</pre>';
+                    
+                    // 动态加载vosk-browser脚本
+                    const script = document.createElement('script');
+                    script.src = 'https://cdn.jsdelivr.net/npm/vosk-browser@0.0.8/dist/vosk.js';
+                    script.onload = function() {
+                        resultsDiv.innerHTML += '<p><span class="success">Vosk库已动态加载，请再次点击测试按钮。</span></p>';
+                    };
+                    script.onerror = function() {
+                        resultsDiv.innerHTML += '<p><span class="error">无法加载Vosk库!</span></p>';
+                    };
+                    document.body.appendChild(script);
+                    return;
+                }
+                
+                resultsDiv.innerHTML += '<p>正在尝试加载模型，请稍候...</p>';
+                
+                try {
+                    // 使用默认加载方式（压缩模式）
+                    const model = await Vosk.createModel('/models/vosk-model-small-zh-cn');
+                    resultsDiv.innerHTML += '<p><span class="success">模型加载成功！</span></p>';
+                    resultsDiv.innerHTML += '<p>这表明您的模型文件结构正确，可以被vosk-browser识别。</p>';
+                    
+                    // 清理资源
+                    if (model && typeof model.terminate === 'function') {
+                        model.terminate();
+                        resultsDiv.innerHTML += '<p>已释放模型资源。</p>';
+                    }
+                } catch (error) {
+                    resultsDiv.innerHTML += `<p><span class="error">模型加载失败: ${error.message}</span></p>`;
+                    resultsDiv.innerHTML += '<p>错误详情:</p>';
+                    resultsDiv.innerHTML += `<pre>${error.stack || '未知错误'}</pre>`;
+                    resultsDiv.innerHTML += '<p>请确保模型文件为正确的压缩格式(tar.gz)，并遵循Vosk模型结构规范。</p>';
+                    
+                    // 建议解决方案
+                    resultsDiv.innerHTML += '<h3>可能的解决方案:</h3>';
+                    resultsDiv.innerHTML += '<ol>';
+                    resultsDiv.innerHTML += '<li>确保您的模型是压缩的tar.gz格式文件</li>';
+                    resultsDiv.innerHTML += '<li>确保压缩文件包含所有必要的模型文件和目录结构</li>';
+                    resultsDiv.innerHTML += '<li>尝试下载官方Vosk模型并直接使用，无需手动解压</li>';
+                    resultsDiv.innerHTML += '</ol>';
+                }
+            } catch (error) {
+                resultsDiv.innerHTML += `<p><span class="error">测试过程发生错误: ${error.message}</span></p>`;
+            }
+        });
+    </script>
+</body>
+</html> 

@@ -1,0 +1,28 @@
+<launch>
+  <!-- 步骤1: 启动 prereq.launch 并设置 sim 参数 -->
+  <include file="$(find shelfmate)/launch/prereq.launch">
+    <arg name="sim" value="true" />
+  </include>
+  <param name="/use_sim_time" value="false" />
+  <!-- 步骤2: 启动 run.launch -->
+  <include file="$(find shelfmate)/launch/run.launch">
+  </include>
+  <!-- 3. 发送测试命令的节点 -->
+  <node name="send_command" 
+      pkg="rostopic" 
+      type="rostopic" 
+      args="pub -1 /sm/mapping/cmd std_msgs/String 'data: invalid_command'"/>
+
+  <test test-name="check_invalid_command" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam>
+      topics:
+        - name: /rosout
+          timeout: 5
+          expected_value: 
+            msg: "invalide_command"
+    </rosparam>
+  </test>
+</launch>

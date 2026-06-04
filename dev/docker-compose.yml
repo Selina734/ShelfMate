@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  ros-master:
+    image: ros:noetic
+    command: roscore
+    networks: [rosnet]
+    expose: ["11311"]
+
+  # rosbridge:
+  #   build: ./ros               # 若不需要 rosbridge，就注释掉本服务
+  #   depends_on: [ros-master]
+  #   networks: [rosnet]
+  #   expose: ["9090"]
+
+  backend:
+    build: ./backend
+    environment:
+      - ROS_MASTER_URI=http://ros-master:11311
+    depends_on: [ros-master]
+    networks: [rosnet]
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ./frontend
+    networks: [rosnet]
+    ports:
+      - "80:80"
+
+networks:
+  rosnet:

@@ -1,0 +1,16 @@
+<launch>
+
+	<arg name="ns" value="sm" />
+	<param name="shelfmate/home" value="$(find shelfmate)"/>
+	<node pkg="shelfmate" type="main.py" name="main" output="screen" ns="$(arg ns)" required="true" />
+	<node pkg="shelfmate" type="mapping.py" name="mapping" output="screen" ns="$(arg ns)" />
+	<node pkg="shelfmate" type="nav" name="nav" output="screen" ns="$(arg ns)" >
+		<param name="waypoint_file" value="$(find shelfmate)/maps/waypoints.xml" />
+	</node>
+	<node pkg="shelfmate" type="pickup.py" name="pickup" output="screen" ns="$(arg ns)" />
+	<node pkg="shelfmate" type="grab_server" name="grab_server" output="screen" ns="$(arg ns)">
+		<param name="start" type="bool" value="false"/> 
+		<rosparam file="$(find shelfmate)/cfg/grabbing.yaml" command="load" />
+	</node>
+
+</launch>

@@ -1,0 +1,35 @@
+##### Intro to shelfmate command system
+#
+# Shelfmate receive commands in topic "/<namespace>/cmd". Commands are designed
+# to be interpreted in levels:
+#
+# <module> <submodule> ... <action>
+#
+# Each module of the system may take advantage of this format,
+# resolving the first token of the command and (if needed) dispatching
+# the REST OF THE COMMAND as command for the corresponding submodule.
+#
+# In addition, the <action> part is designed to follow a set of unified
+# verbs, making it straight forward and consistent amongst modules.
+#
+# Note that the "head" should be identical to the name of submodule node,
+# as the "head" is used directly for building topic strings!
+#
+# NOTE: Commands with prefix "-" are considered private topics, only intended
+# to be called within the system(by other modules).
+
+commands:
+  quit
+  mapping:
+    run
+    end
+    save
+    load
+    unload
+  pickup:
+    run
+    end
+  nav:
+    -wp <waypoint_name>
+    -add <waypint_name>
+    

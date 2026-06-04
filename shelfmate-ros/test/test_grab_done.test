@@ -1,0 +1,57 @@
+<launch>
+  
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+
+  <!-- 2. 三级状态预置机制 -->
+  <!-- 步骤1：IDLE -> GOTO -->
+  <node name="init_goto" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/pickup/cmd std_msgs/String 'data: run'"
+        output="screen"/>
+        
+  <!-- 步骤2：GOTO -> GRAB -->
+  <node name="force_grab_state" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /sm/nav/status std_msgs/String 'data: success'"
+        />
+
+  <!-- 3. 触发返程测试信号 -->
+  <node name="trigger_return" 
+        pkg="rostopic" 
+        type="rostopic" 
+        args="pub -1 /wpb_home/grab_result std_msgs/String 'data: done'" 
+        output="screen"
+        />
+
+  <!-- 4. 返程指令验证 -->
+  <test test-name="verify_return_cmd" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="8">
+    <rosparam>
+      topics:
+        - name: /sm/nav/cmd
+          timeout: 4
+          expected_value: {data: "wp person"}
+          negative: false
+    </rosparam>
+  </test>
+
+  <!-- 5. 状态转换日志验证 -->
+  <test test-name="check_return_transition" 
+        pkg="rostest" 
+        type="publishtest" 
+        time-limit="10">
+    <rosparam>
+      topics:
+        - name: /rosout
+          timeout: 5
+          expected_value: 
+            msg: "(pickup) transit: grab -> ret"
+    </rosparam>
+  </test>
+</launch>

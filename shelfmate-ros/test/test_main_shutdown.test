@@ -1,0 +1,21 @@
+<launch>
+
+  <param name="/use_sim_time" value="false" />
+  <param name="/shelfmate/sim" value="true" />
+  <include file="$(find shelfmate)/launch/run.launch" />
+  
+  <node name="send_shutdown_cmd" pkg="rostopic" type="rostopic" args='pub -1 /sm/cmd std_msgs/String "quit"' />
+
+  <!-- 测试节点2：验证主节点消失 -->
+  <test test-name="verify_main_shutdown" pkg="rostest" type="advertisetest">
+  <rosparam>
+    topics:
+      - name: /sm/main
+        timeout: 5
+        negative: true  # 检查节点是否不存在
+  </rosparam>
+</test>
+
+
+    
+</launch>

@@ -1,0 +1,54 @@
+<!-- <launch>
+  <include file="$(find wpr_simulation)/launch/wpb_simple.launch" />
+  <include file="$(find shelfmate)/launch/map_build.launch" />
+  <include file="$(find rrt_exploration)/launch/explore.launch" />
+</launch> -->
+
+<launch>
+  <!-- 1. 启动带障碍物的仿真环境 -->
+  <include file="$(find wpr_simulation)/launch/wpb_gmapping.launch" />
+
+  <!-- 2. 启动 rrt_exploration 的自动探索 -->
+  <node name="filter" pkg="rrt_exploration" type="filter.py" output="screen">
+    <param name="map_topic" value="/map" />
+    <param name="info_radius" value="1.0" />
+    <param name="global_costmap_topic" value="/move_base/global_costmap/costmap" />
+    <param name="robot_frame" value="base_link" />
+    <param name="goals_topic" value="/detected_points" />
+    <param name="rate" value="1.0" />
+    <param name="n_robots" value="1" />
+    <param name="namespace" value="" />
+    <param name="namespace_init_count" value="1" />
+  </node>
+
+  <node name="assigner" pkg="rrt_exploration" type="assigner.py" output="screen">
+    <param name="map_topic" value="/map" />
+    <param name="frontiers_topic" value="/filtered_points" />
+    <param name="info_radius" value="1.0" />
+    <param name="info_multiplier" value="3.0" />
+    <param name="hysteresis_radius" value="3.0" />
+    <param name="hysteresis_gain" value="2.0" />
+    <param name="rate" value="1.0" />
+    <param name="n_robots" value="1" />
+    <param name="namespace" value="" />
+    <param name="namespace_init_count" value="1" />
+    <param name="delay_after_assignement" value="0.5" />
+  </node>
+
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+  <rosparam file="$(find wpb_home_tutorials)/nav_lidar/costmap_common_params.yaml" command="load" ns="global_costmap" />
+  <rosparam file="$(find wpb_home_tutorials)/nav_lidar/costmap_common_params.yaml" command="load" ns="local_costmap" />
+  <rosparam file="$(find wpb_home_tutorials)/nav_lidar/local_costmap_params.yaml" command="load" />
+  <rosparam file="$(find wpb_home_tutorials)/nav_lidar/global_costmap_params.yaml" command="load" />
+  <rosparam file="$(find wpb_home_tutorials)/nav_lidar/local_planner_params.yaml" command="load" />
+
+  <param name="base_global_planner" value="global_planner/GlobalPlanner" />
+  <param name="base_local_planner" value="base_local_planner/TrajectoryPlannerROS" />
+  
+  <param name="controller_frequency" value="10.0" />
+  <param name="oscillation_timeout" value="8.0" />
+  <param name="oscillation_distance" value="0.2" />
+</node>
+
+
+</launch>
